@@ -10,6 +10,9 @@ import com.example.coupon_app.repository.UserRepository;
 import com.example.coupon_app.repository.CouponRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Service
 public class CouponService{
 
@@ -36,5 +39,18 @@ public class CouponService{
 
         Coupon save = couponRepository.save(coupon);
         return new CouponResponseDto(coupon.getId(), coupon.getCode(), coupon.getDiscountPercent(), coupon.getUser().getId());
+    }
+    public List<CouponResponseDto> getCouponsByUser(Long userId) {
+        if (!userRepository.existsById(userId)){
+            throw new UserNotFoundException(userId);
+        }
+
+        List<Coupon> coupons = couponRepository.findByUserId(userId);
+
+        List<CouponResponseDto> result = new ArrayList<>();
+        for (Coupon coupon : coupons){
+            result.add(new CouponResponseDto(coupon.getId(), coupon.getCode(), coupon.getDiscountPercent(), coupon.getUser().getId()));
+        }
+        return result;
     }
 }
